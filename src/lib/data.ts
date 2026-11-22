@@ -35,7 +35,7 @@ export const site = {
 	email: 'viplus017@gmail.com',
 	socials: [
 		{ name: 'Telegram', url: 'https://t.me/Viplus_Art', icon: siTelegram },
-		{ name: 'X', url: 'https://x.com/', icon: siX },
+		{ name: 'X', url: 'https://x.com/viplusart', icon: siX },
 		{ name: 'Instagram', url: 'https://instagram.com/', icon: siInstagram },
 		{ name: 'TikTok', url: 'https://www.tiktok.com/@vi_plus', icon: siTiktok },
 		{ name: 'Pinterest', url: 'https://pinterest.com/', icon: siPinterest }
