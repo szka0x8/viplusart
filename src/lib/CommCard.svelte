@@ -55,7 +55,7 @@
 				{#each s.tiers as t (t.i)}
 					<figure use:swappable={{ i: t.i, enabled: editing.swap, onswap: swapTiers }}>
 						<Pic
-							pic={art[t.img]}
+							pic={art[t.img.replace(/\.\w+$/, '')]}
 							url={custom.on ? custom.tierPics[t.i] : null}
 							focus="t:{t.i}"
 							alt={t.name}

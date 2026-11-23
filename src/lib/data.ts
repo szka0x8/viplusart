@@ -16,7 +16,7 @@ const avatar = Object.values(
 )[0];
 
 export const art: Record<string, Picture> = Object.fromEntries(
-	Object.entries(files).map(([path, pic]) => [path.split('/').pop()!, pic])
+	Object.entries(files).map(([path, pic]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), pic])
 );
 
 export type GalleryItem = { pic?: Picture; url?: string; title: string };
@@ -25,7 +25,7 @@ export const gallery: GalleryItem[] = Object.keys(art)
 	.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
 	.map((file) => ({
 		pic: art[file],
-		title: file.replace(/\.\w+$/, '').replace(/[-_]/g, ' ')
+		title: file.replace(/[-_]/g, ' ')
 	}));
 
 export const site = {
@@ -46,10 +46,10 @@ export const commissions = {
 	open: true,
 	currency: '$',
 	tiers: [
-		{ section: 'art', name: 'tier one', price: '??', img: '1.jpg' },
-		{ section: 'art', name: 'tier two', price: '??', img: '2.jpg' },
-		{ section: 'sketches', name: 'sketch one', price: '??', img: '3.jpg' },
-		{ section: 'sketches', name: 'sketch two', price: '??', img: '4.jpg' }
+		{ section: 'art', name: 'tier one', price: '??', img: '1' },
+		{ section: 'art', name: 'tier two', price: '??', img: '2' },
+		{ section: 'sketches', name: 'sketch one', price: '??', img: '3' },
+		{ section: 'sketches', name: 'sketch two', price: '??', img: '4' }
 	],
 	payment: 'payment details in dms',
 	terms: ['term one', 'term two', 'term three', 'term four'],
