@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Lightbox from '#lib/Lightbox.svelte';
-	import { view, workItems } from '#lib/custom.svelte.ts';
+	import { view, workItems } from '#lib/look.ts';
 	import GalleryCard from '#lib/GalleryCard.svelte';
 
 	let items = $derived(workItems());

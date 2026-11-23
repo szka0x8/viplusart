@@ -1,13 +1,11 @@
 <script lang="ts">
 	import type { GalleryItem } from './data.ts';
-	import { custom, defaults, swapWork, editing } from './custom.svelte.ts';
-	import { swappable } from './swap.ts';
+	import { look as o } from './look.ts';
 	import Card from './Card.svelte';
 	import Pic from './Pic.svelte';
 
 	let { items, onopen }: { items: GalleryItem[]; onopen: (i: number) => void } = $props();
 
-	let o = $derived(custom.on ? custom : defaults);
 	const gaps = { tight: '4px', normal: '14px', wide: '28px' };
 </script>
 
@@ -19,12 +17,11 @@
 		style:--gap={gaps[o.galGap]}
 	>
 		{#each items as item, i}
-			<figure class:first={i === 0} use:swappable={{ i, enabled: editing.swap, onswap: swapWork }}>
+			<figure class:first={i === 0}>
 				<button onclick={() => onopen(i)} aria-label={item.title}>
 					<Pic
-						{...item}
+						pic={item.pic}
 						alt={item.title}
-						focus="g:{item.title}"
 						sizes={i === 0 && o.galHero ? '(max-width: 700px) 90vw, 700px' : '(max-width: 700px) 45vw, 340px'}
 					/>
 				</button>

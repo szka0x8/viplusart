@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { view } from './custom.svelte.ts';
+	import { view } from './look.ts';
 
 	const spots = [
 		{ x: -3, y: 15, d: 0, s: 1 },

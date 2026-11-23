@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { view } from '#lib/custom.svelte.ts';
+	import { view } from '#lib/look.ts';
 	import CommCard from '#lib/CommCard.svelte';
 </script>
 

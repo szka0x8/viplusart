@@ -1,21 +1,18 @@
 <script lang="ts">
-	import '@fontsource-variable/archivo/wdth.css';
-	import '@fontsource-variable/nunito';
+	import '@fontsource-variable/playfair-display';
+	import '@fontsource/cormorant-garamond/400.css';
+	import '@fontsource/cormorant-garamond/700.css';
 	import favicon from '#lib/assets/favicon.svg';
-	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import Particles from '#lib/Particles.svelte';
-	import { custom, load, view, editing, colorKeys, gradKeys } from '#lib/custom.svelte.ts';
-	import TryPanel from '#lib/TryPanel.svelte';
+	import { look, colorKeys } from '#lib/look.ts';
 	import { fontById, bodyFontById } from '#lib/fonts.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	let grainUrl = $state('');
-
 	onNavigate((nav) => {
-		if (!view.o.pageFade || !document.startViewTransition) return;
+		if (!look.pageFade || !document.startViewTransition) return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		return new Promise((done) => {
 			document.startViewTransition(async () => {
@@ -25,152 +22,81 @@
 		});
 	});
 
-	onMount(() => {
-		load();
-		const c = document.createElement('canvas');
-		c.width = c.height = 160;
-		const ctx = c.getContext('2d')!;
-		const img = ctx.createImageData(160, 160);
-		for (let i = 0; i < img.data.length; i += 4) {
-			const v = Math.random() * 255;
-			img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-			img.data[i + 3] = 90;
-		}
-		ctx.putImageData(img, 0, 0);
-		grainUrl = c.toDataURL();
-	});
+	const flex = { left: 'flex-start', center: 'center', right: 'flex-end' } as const;
+	const mi = { left: ['0', 'auto'], center: ['auto', 'auto'], right: ['auto', '0'] } as const;
 
-	$effect(() => {
-		const root = document.documentElement.style;
-		for (const k of colorKeys) {
-			if (custom.on) root.setProperty(`--${k}`, custom[k]);
-			else root.removeProperty(`--${k}`);
+	function vars() {
+		const v: Record<string, string> = {};
+		for (const k of colorKeys) v[k] = look[k];
+		for (const [k, g] of Object.entries(look.grads)) {
+			if (!g.on) continue;
+			const c = (x: string) => (k === 'paper' ? `color-mix(in srgb, ${x} var(--card-alpha), transparent)` : x);
+			const stops = `${c(look[k as keyof typeof look] as string)}, ${c(g.c2)}`;
+			v[`${k}2`] = g.c2;
+			v[`${k}-img`] = g.radial ? `radial-gradient(circle, ${stops})` : `linear-gradient(${g.angle}deg, ${stops})`;
 		}
-	});
-
-	$effect(() => {
-		const root = document.documentElement.style;
-		const f = fontById(custom.font);
-		if (custom.on) {
-			f.load?.();
-			root.setProperty('--display', f.family);
-			root.setProperty('--display-weight', String(f.weight));
-			root.setProperty('--display-stretch', f.stretch);
-			root.setProperty('--display-spacing', f.spacing);
-			if (f.adjust) root.setProperty('--display-adjust', String(f.adjust));
-			else root.removeProperty('--display-adjust');
-		} else {
-			for (const k of ['display', 'display-weight', 'display-stretch', 'display-spacing', 'display-adjust'])
-				root.removeProperty(`--${k}`);
-		}
-	});
-
-	$effect(() => {
-		const html = document.documentElement;
-		const b = bodyFontById(custom.bodyFont);
-		if (custom.on) {
-			b.load?.();
-			html.style.setProperty('--body', b.family);
-			if (b.adjust) html.style.setProperty('--body-adjust', String(b.adjust));
-			else html.style.removeProperty('--body-adjust');
-		} else for (const k of ['body', 'body-adjust']) html.style.removeProperty(`--${k}`);
-		if (custom.on && custom.titleScale !== 1) html.style.setProperty('--title-scale', String(custom.titleScale));
-		else html.style.removeProperty('--title-scale');
-		if (custom.on) html.style.setProperty('--text-scale', String(custom.textScale));
-		else html.style.removeProperty('--text-scale');
-		html.classList.toggle('bw', custom.on && custom.bw);
-		for (const k of gradKeys) {
-			const g = custom.grads?.[k];
-			const on = custom.on && !!g?.on;
-			if (on) {
-				const c = (v: string) => (k === 'paper' ? `color-mix(in srgb, ${v} var(--card-alpha, 82%), transparent)` : v);
-				const stops = `${c(custom[k])}, ${c(g.c2)}`;
-				html.style.setProperty(`--${k}2`, g.c2);
-				html.style.setProperty(
-					`--${k}-img`,
-					g.radial ? `radial-gradient(circle, ${stops})` : `linear-gradient(${g.angle}deg, ${stops})`
-				);
-			} else {
-				html.style.removeProperty(`--${k}2`);
-				html.style.removeProperty(`--${k}-img`);
-			}
-			if (k === 'ink' || k === 'mute' || k === 'line' || k === 'btntext') html.classList.toggle(`g-${k}`, on);
-		}
-		html.classList.toggle('edit-swap', editing.swap);
-		html.classList.toggle('fx-reveal', view.o.reveal);
-		html.classList.toggle('fx-lift', view.o.lift);
-		html.classList.toggle('edit-crop', editing.crop);
-		if (custom.on) html.style.setProperty('--radius', `${custom.radius}px`);
-		else html.style.removeProperty('--radius');
-		if (custom.on) {
-			html.style.setProperty('--card-alpha', `${custom.cardAlpha}%`);
-			html.style.setProperty('--card-blur', `${custom.cardBlur}px`);
-			html.style.setProperty('--btn-bw', `${custom.btnBorder}px`);
-		} else for (const k of ['card-alpha', 'card-blur', 'btn-bw']) html.style.removeProperty(`--${k}`);
-
-		const flex = { left: 'flex-start', center: 'center', right: 'flex-end' } as const;
-		const mi = { left: ['0', 'auto'], center: ['auto', 'auto'], right: ['auto', '0'] } as const;
+		const f = fontById(look.font);
+		v['display'] = f.family;
+		v['display-weight'] = String(f.weight);
+		v['display-stretch'] = f.stretch;
+		v['display-spacing'] = f.spacing;
+		if (f.adjust) v['display-adjust'] = String(f.adjust);
+		const b = bodyFontById(look.bodyFont);
+		v['body'] = b.family;
+		if (b.adjust) v['body-adjust'] = String(b.adjust);
+		v['title-scale'] = String(look.titleScale);
+		v['text-scale'] = String(look.textScale);
+		v['radius'] = `${look.radius}px`;
+		v['card-alpha'] = `${look.cardAlpha}%`;
+		v['card-blur'] = `${look.cardBlur}px`;
+		v['btn-bw'] = `${look.btnBorder}px`;
+		v['card-pos'] = flex[look.cardPos];
 		for (const part of ['title', 'info', 'buttons', 'terms', 'lists', 'socials'] as const) {
-			const own = custom.alignParts?.[part] ?? 'auto';
-			const a = own !== 'auto' ? own : custom.align;
-			if (custom.on && a !== 'auto') {
-				html.style.setProperty(`--a-${part}`, a);
-				html.style.setProperty(`--af-${part}`, flex[a]);
-				html.style.setProperty(`--ml-${part}`, mi[a][0]);
-				html.style.setProperty(`--mr-${part}`, mi[a][1]);
-			} else for (const k of ['a', 'af', 'ml', 'mr']) html.style.removeProperty(`--${k}-${part}`);
+			const own = look.alignParts[part] ?? 'auto';
+			const a = own !== 'auto' ? own : look.align;
+			if (a === 'auto') continue;
+			v[`a-${part}`] = a;
+			v[`af-${part}`] = flex[a];
+			v[`ml-${part}`] = mi[a][0];
+			v[`mr-${part}`] = mi[a][1];
 		}
-		if (custom.on) html.style.setProperty('--card-pos', flex[custom.cardPos]);
-		else html.style.removeProperty('--card-pos');
-	});
+		return Object.entries(v)
+			.map(([k, x]) => `--${k}: ${x};`)
+			.join(' ');
+	}
 
+	const classes = [
+		...(['ink', 'mute', 'line', 'btntext'] as const).filter((k) => look.grads[k].on).map((k) => `g-${k}`),
+		look.bw && 'bw',
+		look.reveal && 'fx-reveal',
+		look.lift && 'fx-lift'
+	].filter(Boolean);
+
+	const tag = (name: string, body: string) => `<${name}>${body}</${name}>`;
+	const headCss = tag('style', `html:root { ${vars()} }`);
+	const headJs = classes.length
+		? tag('script', `document.documentElement.classList.add(${classes.map((c) => `'${c}'`).join(', ')})`)
+		: '';
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	{@html headCss}
+	{@html headJs}
 </svelte:head>
-
-{#if custom.on && custom.bg}
-	<div
-		class="bgimg"
-		style:background-image={`url(${custom.bg})`}
-		style:opacity={custom.bgOpacity}
-		style:filter={`blur(${custom.bgBlur}px)`}
-	></div>
-	{#if custom.tintAmount > 0}
-		<div class="tint" style:opacity={custom.tintAmount}></div>
-	{/if}
-{/if}
 
 {@render children()}
 
-{#if custom.on && custom.grain > 0}
-	<div class="grain" style:opacity={custom.grain} style:background-image={grainUrl ? `url(${grainUrl})` : 'none'}></div>
-{/if}
-
-{#if view.o.particles !== 'none'}
-	<Particles kind={view.o.particles} color={view.o.pcolor} color2={view.o.grads.pcolor.on ? view.o.grads.pcolor.c2 : view.o.pcolor} />
-{/if}
-
-{#if custom.panel}
-	<TryPanel />
+{#if look.particles !== 'none'}
+	<Particles
+		kind={look.particles}
+		color={look.pcolor}
+		color2={look.grads.pcolor.on ? look.grads.pcolor.c2 : look.pcolor}
+	/>
 {/if}
 
 <style>
 	:global(:root) {
-		--paper: #ffffff;
-		--page: #f6a9b1;
-		--ink: #ffffff;
-		--mute: #fff3f6;
-		--line: #ffffff;
-		--name: var(--ink);
-		--btn: #ffffff;
-		--btntext: #c4527a;
-		--btnborder: #ffffff;
-		--icon: var(--mute);
-		--fx: #b98cff;
-		--pcolor: var(--fx);
-		--tint: #000000;
 		--paper2: var(--paper);
 		--page2: var(--page);
 		--ink2: var(--ink);
@@ -181,12 +107,11 @@
 		--btntext2: var(--btntext);
 		--btnborder2: var(--btnborder);
 		--fx2: var(--fx);
-		--tint2: var(--tint);
 		--paper-img: linear-gradient(
-			color-mix(in srgb, var(--paper) var(--card-alpha, 82%), transparent),
-			color-mix(in srgb, var(--paper) var(--card-alpha, 82%), transparent)
+			color-mix(in srgb, var(--paper) var(--card-alpha), transparent),
+			color-mix(in srgb, var(--paper) var(--card-alpha), transparent)
 		);
-		--page-img: linear-gradient(180deg, var(--page), #f6bcd2);
+		--page-img: linear-gradient(var(--page), var(--page));
 		--ink-img: linear-gradient(var(--ink), var(--ink));
 		--mute-img: linear-gradient(var(--mute), var(--mute));
 		--line-img: linear-gradient(var(--line), var(--line));
@@ -194,10 +119,6 @@
 		--btn-img: linear-gradient(var(--btn), var(--btn));
 		--btntext-img: linear-gradient(var(--btntext), var(--btntext));
 		--btnborder-img: linear-gradient(var(--btnborder), var(--btnborder));
-		--tint-img: linear-gradient(var(--tint), var(--tint));
-		--radius: 24px;
-		--card-alpha: 22%;
-		--text-scale: 1.15;
 		--pad: clamp(16px, 4vw, 48px);
 	}
 
@@ -404,33 +325,6 @@
 		}
 	}
 
-	:global(html.edit-swap [data-swap]) {
-		cursor: grab;
-		user-select: none;
-		-webkit-touch-callout: none;
-	}
-
-	:global(html.edit-crop main img) {
-		cursor: move;
-		touch-action: none;
-		user-select: none;
-		-webkit-user-drag: none;
-		-webkit-touch-callout: none;
-	}
-
-	:global(.swap-drag) {
-		animation: none !important;
-		position: relative;
-		z-index: 30;
-		opacity: 0.85;
-		cursor: grabbing !important;
-	}
-
-	:global(.swap-target) {
-		outline: 2px dashed var(--ink);
-		outline-offset: 4px;
-	}
-
 	:global(main img) {
 		border-radius: calc(var(--radius) * 0.6);
 	}
@@ -438,35 +332,4 @@
 	:global(html.bw main img) {
 		filter: grayscale(1) !important;
 	}
-
-	.grain {
-		position: fixed;
-		inset: 0;
-		z-index: 15;
-		pointer-events: none;
-		will-change: transform;
-		transform: translateZ(0);
-	}
-
-	.tint {
-		background: var(--tint-img);
-		position: fixed;
-		inset: 0;
-		z-index: -1;
-		pointer-events: none;
-		will-change: transform;
-		transform: translateZ(0);
-	}
-
-	.bgimg {
-		position: fixed;
-		inset: -40px;
-		background-size: cover;
-		background-position: center;
-		z-index: -1;
-		pointer-events: none;
-		will-change: transform;
-		transform: translateZ(0);
-	}
-
 </style>

@@ -19,17 +19,20 @@ export const art: Record<string, Picture> = Object.fromEntries(
 	Object.entries(files).map(([path, pic]) => [path.split('/').pop()!.replace(/\.\w+$/, ''), pic])
 );
 
-export type GalleryItem = { pic?: Picture; url?: string; title: string };
+export type GalleryItem = { pic?: Picture; title: string };
+
+const order = ['6', '3', '12', '4', '2', '10', '7', '8', '9', '5', '11', '1'];
+const rank = (f: string) => (order.includes(f) ? order.indexOf(f) : order.length);
 
 export const gallery: GalleryItem[] = Object.keys(art)
-	.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+	.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, undefined, { numeric: true }))
 	.map((file) => ({
 		pic: art[file],
 		title: file.replace(/[-_]/g, ' ')
 	}));
 
 export const site = {
-	name: 'viplusart',
+	name: 'Vi plus art',
 	tags: ['she/her', 'illustrator'],
 	avatar,
 	email: 'viplus017@gmail.com',

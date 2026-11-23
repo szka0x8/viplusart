@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { site, commissions } from './data.ts';
-	import { custom, view } from './custom.svelte.ts';
+	import { view } from './look.ts';
 	import Pic from './Pic.svelte';
 	import Name from './Name.svelte';
 	import { resolve } from '$app/paths';
@@ -14,8 +14,6 @@
 			<div class="avatar {view.o.avatarShape}">
 				<Pic
 					pic={site.avatar}
-					url={custom.on ? custom.avatarUrl : null}
-				focus="avatar"
 					alt={view.name}
 					sizes="(max-width: 700px) 90vw, 340px"
 					loading="eager"

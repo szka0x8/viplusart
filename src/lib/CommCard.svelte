@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { site, art, commissions as c } from './data.ts';
-	import { custom, view, editing, swapTiers } from './custom.svelte.ts';
-	import { swappable } from './swap.ts';
+	import { view } from './look.ts';
 	import Card from './Card.svelte';
 	import Pic from './Pic.svelte';
 
@@ -53,11 +52,9 @@
 			<h2>{s.title}</h2>
 			<div class="tiers {view.o.commShape}" style:--cc={view.o.commCols}>
 				{#each s.tiers as t (t.i)}
-					<figure use:swappable={{ i: t.i, enabled: editing.swap, onswap: swapTiers }}>
+					<figure>
 						<Pic
 							pic={art[t.img.replace(/\.\w+$/, '')]}
-							url={custom.on ? custom.tierPics[t.i] : null}
-							focus="t:{t.i}"
 							alt={t.name}
 							sizes="(max-width: 700px) 90vw, 340px"
 						/>
