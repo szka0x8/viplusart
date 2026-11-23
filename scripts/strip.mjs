@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['src/lib/art', 'src/lib/assets'];
+const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['src/lib/art', 'src/lib/assets', 'static'];
 
 function strip(buf) {
 	if (buf[0] !== 0xff || buf[1] !== 0xd8) return null;

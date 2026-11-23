@@ -48,6 +48,8 @@ export const gallery: GalleryItem[] = Object.keys(art)
 
 export const site = {
 	name: 'Vi plus art',
+	url: 'https://szka0x8.github.io/viplusart',
+	description: 'illustrator · art gallery & commissions',
 	tags: ['she/her', 'illustrator'],
 	avatar,
 	email: 'viplus017@gmail.com',

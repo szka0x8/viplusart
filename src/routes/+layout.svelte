@@ -4,6 +4,8 @@
 	import '@fontsource/cormorant-garamond/700.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { site } from '#lib/data.ts';
 	import Particles from '#lib/Particles.svelte';
 	import { look, colorKeys } from '#lib/look.ts';
 	import { fontById, bodyFontById } from '#lib/fonts.ts';
@@ -72,6 +74,10 @@
 		look.lift && 'fx-lift'
 	].filter(Boolean);
 
+	const pages: Record<string, string> = { '/gallery': 'gallery', '/commissions': 'commissions' };
+	let title = $derived(pages[page.route.id ?? ''] ? `${pages[page.route.id ?? '']} · ${site.name}` : site.name);
+	let url = $derived(site.url + (page.route.id === '/' ? '/' : (page.route.id ?? '')));
+
 	const tag = (name: string, body: string) => `<${name}>${body}</${name}>`;
 	const headCss = tag('style', `html:root { ${vars()} }`);
 	const headJs = classes.length
@@ -81,6 +87,18 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<meta name="description" content={site.description} />
+	<meta name="theme-color" content={look.page} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={site.name} />
+	<meta property="og:title" content={title} />
+	<meta property="og:description" content={site.description} />
+	<meta property="og:url" content={url} />
+	<meta property="og:image" content="{site.url}/og.jpg" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="{site.name}: {site.description}" />
+	<meta name="twitter:card" content="summary_large_image" />
 	{@html headCss}
 	{@html headJs}
 </svelte:head>
