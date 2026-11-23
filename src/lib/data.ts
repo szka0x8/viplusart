@@ -21,6 +21,21 @@ export const art: Record<string, Picture> = Object.fromEntries(
 
 export type GalleryItem = { pic?: Picture; title: string };
 
+const titles: Record<string, string> = {
+	'1': '',
+	'2': '',
+	'3': '',
+	'4': '',
+	'5': '',
+	'6': '',
+	'7': '',
+	'8': '',
+	'9': '',
+	'10': '',
+	'11': '',
+	'12': ''
+};
+
 const order = ['6', '3', '12', '4', '2', '10', '7', '8', '9', '5', '11', '1'];
 const rank = (f: string) => (order.includes(f) ? order.indexOf(f) : order.length);
 
@@ -28,7 +43,7 @@ export const gallery: GalleryItem[] = Object.keys(art)
 	.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, undefined, { numeric: true }))
 	.map((file) => ({
 		pic: art[file],
-		title: file.replace(/[-_]/g, ' ')
+		title: titles[file] ?? ''
 	}));
 
 export const site = {

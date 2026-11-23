@@ -18,14 +18,14 @@
 	>
 		{#each items as item, i}
 			<figure class:first={i === 0}>
-				<button onclick={() => onopen(i)} aria-label={item.title}>
+				<button onclick={() => onopen(i)} aria-label={item.title || 'open artwork'}>
 					<Pic
 						pic={item.pic}
-						alt={item.title}
+						alt={item.title || 'artwork by Vi plus art'}
 						sizes={i === 0 && o.galHero ? '(max-width: 700px) 90vw, 700px' : '(max-width: 700px) 45vw, 340px'}
 					/>
 				</button>
-				{#if o.galTitles}
+				{#if o.galTitles && item.title}
 					<figcaption>{item.title}</figcaption>
 				{/if}
 			</figure>

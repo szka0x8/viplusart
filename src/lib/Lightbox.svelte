@@ -26,9 +26,9 @@
 {#if index !== null}
 	<div class="overlay" onclick={close} role="presentation">
 		<button onclick={(e) => { e.stopPropagation(); step(-1); }}>‹</button>
-		<Pic pic={items[index].pic} alt={items[index].title} sizes="85vw" loading="eager" />
+		<Pic pic={items[index].pic} alt={items[index].title || 'artwork by Vi plus art'} sizes="85vw" loading="eager" />
 		<button onclick={(e) => { e.stopPropagation(); step(1); }}>›</button>
-		<p>{items[index].title}</p>
+		{#if items[index].title}<p>{items[index].title}</p>{/if}
 	</div>
 {/if}
 
