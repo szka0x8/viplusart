@@ -25,12 +25,21 @@ function strip(buf) {
 	return removed ? { data: Buffer.concat(out), removed } : null;
 }
 
+function stripSvg(buf) {
+	const s = buf.toString('utf8');
+	const out = s
+		.replace(/<metadata>\s*<c2pa:manifest>[\s\S]*?<\/c2pa:manifest>\s*<\/metadata>/g, '')
+		.replace(/\s+xmlns:c2pa="[^"]*"/g, '');
+	return out !== s ? { data: Buffer.from(out), removed: buf.length - Buffer.byteLength(out) } : null;
+}
+
 let total = 0;
 for (const dir of dirs) {
 	for (const f of readdirSync(dir)) {
-		if (!/\.jpe?g$/i.test(f)) continue;
+		const svg = /\.svg$/i.test(f);
+		if (!svg && !/\.jpe?g$/i.test(f)) continue;
 		const p = join(dir, f);
-		const r = strip(readFileSync(p));
+		const r = (svg ? stripSvg : strip)(readFileSync(p));
 		if (!r) continue;
 		writeFileSync(p, r.data);
 		total++;
