@@ -1,56 +1,33 @@
-# sv
+# Vi plus art
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Portfolio and commissions page for **Vi plus art**, illustrator.
 
-## Creating a project
+**Live:** https://szka0x8.github.io/viplusart
 
-If you're seeing this, you've probably already done this step. Congrats!
+## What's on it
 
-```sh
-# create a new project
-npx sv create my-app
-```
+- **home:** short bio, tags and links to all socials
+- **gallery:** artwork in a grid with a fullscreen viewer
+- **commissions:** tiers, prices, terms and how to order
 
-To recreate this project with the same configuration:
+## Built with
 
-```sh
-# recreate this project
-npx sv@1.2.0 create --template minimal --types ts --install npm viplusart
-```
+- [SvelteKit](https://svelte.dev) + Svelte 5, TypeScript
+- static build with `adapter-static`, hosted on GitHub Pages
+- `@sveltejs/enhanced-img` for responsive, optimized images
+- [simple-icons](https://simpleicons.org) for the social icons
 
-## Adding features
-
-Add features to your project with `sv add`:
+## Running it locally
 
 ```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
-
-```sh
-npx sv add tailwindcss
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+Content (name, socials, gallery order, commission tiers) lives in `src/lib/data.ts`, and the artwork in `src/lib/art/`.
 
-To create a production version of your app:
+Pushing to `main` builds and deploys automatically through GitHub Actions.
 
-```sh
-npm run build
-```
+## Artwork
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+All artwork in this repository belongs to **Vi plus art**. It is not licensed for reuse, redistribution or AI training. The code is public only because the site is hosted here.
